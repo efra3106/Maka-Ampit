@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Santa Claus Photo Booth – Rukun Maka’ampit Desa Kembuan Satu</title>
+  <meta name="description" content="Gabungkan foto Anda dengan bingkai Natal Rukun Maka’ampit Desa Kembuan Satu, lalu unduh hasilnya.">
+  <meta name="theme-color" content="#150a0b">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Kumpulan ikon (SVG sprite, tanpa library eksternal) ===== -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></symbol>
+  </svg>
+
+  <!-- Salju tipis di latar (dinonaktifkan otomatis jika perangkat meminta gerakan minimal) -->
+  <div class="snow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <img class="topbar__logo" src="assets/logo.png" alt="Logo Rukun Maka’ampit Kembuan Satu" width="64" height="64"
+         onerror="this.hidden=true">
+    <div class="topbar__text">
+      <h1>Santa Claus Photo Booth</h1>
+      <p>Rukun Maka’ampit Desa Kembuan Satu</p>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <!-- ===== Area preview ===== -->
+    <section class="stage-wrap" aria-label="Pratinjau foto">
+      <div class="stage" id="stage">
+        <div class="frame" id="frame" style="--rw:4; --rh:3;">
+          <canvas id="preview" tabindex="0"
+                  aria-label="Pratinjau foto dengan bingkai Natal. Gunakan tombol panah untuk menggeser foto, tanda plus dan minus untuk zoom."></canvas>
+
+          <!-- Tampilan awal sebelum ada foto -->
+          <div class="empty" id="emptyState">
+            <svg class="ic ic--xl"><use href="#i-image"/></svg>
+            <p class="empty__title">Pilih foto untuk memulai</p>
+            <button type="button" class="btn btn-primary" id="btnEmptyUpload">
+              <svg class="ic"><use href="#i-upload"/></svg>Upload Foto
+            </button>
+            <p class="empty__note">atau seret foto ke area ini<br>(JPG, PNG, atau WEBP)</p>
+          </div>
+
+          <button type="button" class="fab" id="btnFullscreen" aria-label="Pratinjau layar penuh" title="Layar penuh" aria-pressed="false">
+            <svg class="ic" id="icFull"><use href="#i-full"/></svg>
+          </button>
+
+          <div class="dropveil" id="dropVeil" hidden>Lepaskan foto di sini</div>
+
+          <div class="busy" id="busy" hidden role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="busyText">Memproses…</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Seret foto untuk menggeser. Putar roda mouse atau cubit dengan dua jari untuk zoom.</p>
+    </section>
+
+    <!-- ===== Panel kontrol ===== -->
+    <aside class="panel" aria-label="Pengaturan">
+
+      <p class="notice" id="overlayNotice" role="alert" hidden>
+        File <code>assets/overlay.png</code> tidak dapat dimuat. Pastikan file ada di folder <code>assets</code>
+        dan aplikasi dibuka lewat Live Server.
+      </p>
+
+      <section class="card">
+        <h2>Foto</h2>
+        <div class="row">
+          <button type="button" class="btn btn-primary grow" id="btnUpload">
+            <svg class="ic"><use href="#i-upload"/></svg><span id="btnUploadLabel">Upload Foto</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-danger" id="btnRemove" disabled>
+            <svg class="ic"><use href="#i-trash"/></svg>Hapus
+          </button>
+        </div>
+        <p class="filename" id="fileName">Belum ada foto dipilih</p>
+      </section>
+
+      <section class="card">
+        <h2>Data anak</h2>
+        <label class="field" for="childName">
+          <span class="field__label">Nama anak</span>
+          <input type="text" id="childName" class="text-input" maxlength="60" autocomplete="off"
+                 spellcheck="false" placeholder="Contoh: Maria Kartika">
+        </label>
+        <p class="small">Nama ini dipakai sebagai nama file hasil unduhan, contoh:
+          <code id="filePreview">SantaClaus_Makaampit_KembuanSatu.jpg</code>
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Rasio bingkai</h2>
+        <div class="segmented" role="radiogroup" aria-label="Rasio bingkai">
+          <label><input type="radio" name="ratio" value="4:3" checked><span>4:3</span></label>
+          <label><input type="radio" name="ratio" value="16:9"><span>16:9</span></label>
+          <label><input type="radio" name="ratio" value="1:1"><span>1:1</span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Atur foto</h2>
+
+        <div class="zoomrow">
+          <button type="button" class="btn btn-icon" id="btnZoomOut" aria-label="Perkecil foto" disabled>
+            <svg class="ic"><use href="#i-minus"/></svg>
+          </button>
+          <input type="range" id="zoomSlider" min="20" max="500" step="1" value="100" aria-label="Ukuran foto" disabled>
+          <button type="button" class="btn btn-icon" id="btnZoomIn" aria-label="Perbesar foto" disabled>
+            <svg class="ic"><use href="#i-plus"/></svg>
+          </button>
+          <output class="zoomval" id="zoomValue" for="zoomSlider">100%</output>
+        </div>
+
+        <div class="movepad" role="group" aria-label="Geser foto">
+          <button type="button" class="btn btn-icon pad-up"    id="btnUp"    aria-label="Geser ke atas"  disabled><svg class="ic"><use href="#i-up"/></svg></button>
+          <button type="button" class="btn btn-icon pad-left"  id="btnLeft"  aria-label="Geser ke kiri"  disabled><svg class="ic"><use href="#i-left"/></svg></button>
+          <button type="button" class="btn btn-icon pad-right" id="btnRight" aria-label="Geser ke kanan" disabled><svg class="ic"><use href="#i-right"/></svg></button>
+          <button type="button" class="btn btn-icon pad-down"  id="btnDown"  aria-label="Geser ke bawah" disabled><svg class="ic"><use href="#i-down"/></svg></button>
+        </div>
+
+        <p class="field__label field__label--spaced">Kontras gambar</p>
+        <div class="zoomrow">
+          <button type="button" class="btn btn-icon" id="btnContrastOut" aria-label="Kurangi kontras" disabled>
+            <svg class="ic"><use href="#i-minus"/></svg>
+          </button>
+          <input type="range" id="contrastSlider" min="50" max="200" step="1" value="100" aria-label="Kontras gambar" disabled>
+          <button type="button" class="btn btn-icon" id="btnContrastIn" aria-label="Tambah kontras" disabled>
+            <svg class="ic"><use href="#i-plus"/></svg>
+          </button>
+          <output class="zoomval" id="contrastValue" for="contrastSlider">100%</output>
+        </div>
+
+        <div class="row row--wrap">
+          <button type="button" class="btn btn-ghost grow" id="btnReset" disabled>
+            <svg class="ic"><use href="#i-reset"/></svg>Reset Posisi
+          </button>
+          <button type="button" class="btn btn-ghost grow" id="btnFit" disabled>
+            <svg class="ic"><use href="#i-fit"/></svg>Fit to Frame
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Simpan hasil</h2>
+        <div class="downloads">
+          <button type="button" class="btn btn-gold dl" id="btnJpg" disabled>
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span class="dl__label">Download JPG</span>
+            <span class="dl__size" id="sizeJpg">1600 × 1200</span>
+          </button>
+          <button type="button" class="btn btn-gold dl" id="btnPng" disabled>
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span class="dl__label">Download PNG</span>
+            <span class="dl__size" id="sizePng">1600 × 1200</span>
+          </button>
+          <button type="button" class="btn btn-primary dl" id="btnHd" disabled>
+            <svg class="ic"><use href="#i-spark"/></svg>
+            <span class="dl__label">Download Resolusi Tinggi</span>
+            <span class="dl__size" id="sizeHd">3200 × 2400</span>
+          </button>
+        </div>
+        <p class="small" id="dlHint">Upload foto terlebih dahulu untuk mengaktifkan unduhan.</p>
+        <p class="small small--folder" id="outHint">Memeriksa folder output…</p>
+      </section>
+
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+
+  <script src="script.js"></script>
+</body>
+</html>

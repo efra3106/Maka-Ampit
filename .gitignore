@@ -1,0 +1,13 @@
+# Folder hasil foto (jangan di-commit: foto anak & berukuran besar)
+output/
+
+# Arsip proyek lama
+*.zip
+
+# Dependensi Node (kalau nanti menambah)
+node_modules/
+
+# Berkas OS / editor
+.DS_Store
+Thumbs.db
+*.log

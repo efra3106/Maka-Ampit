@@ -1,0 +1,412 @@
+/* ==========================================================================
+   SANTA CLAUS PHOTO BOOTH – Rukun Maka’ampit Desa Kembuan Satu
+   Palet diambil dari logo: hitam hangat, emas, merah bendera, putih,
+   dengan sedikit hijau pinus sebagai aksen.
+   ========================================================================== */
+
+:root {
+  --bg:        #150a0b;
+  --bg-2:      #1d0e10;
+  --panel:     #241214;
+  --panel-2:   #2e191b;
+  --line:      rgba(240, 185, 46, 0.24);
+  --line-soft: rgba(255, 247, 236, 0.10);
+
+  --gold:      #f0b92e;
+  --gold-soft: #f8dc8a;
+  --gold-deep: #b9841b;
+  --red:       #c8202f;
+  --red-deep:  #8f1420;
+  --pine:      #2f7a4d;
+  --white:     #fff7ec;
+  --muted:     rgba(255, 247, 236, 0.66);
+
+  --font-display: "Rockwell", "Roboto Slab", "Cambria", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --r-panel: 16px;
+  --r-btn: 10px;
+  --maxh: 72vh;          /* tinggi maksimum bingkai preview */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--white);
+  line-height: 1.5;
+  background:
+    radial-gradient(1100px 520px at 12% -10%, rgba(200, 32, 47, 0.28), transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, rgba(47, 122, 77, 0.18), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ic {
+  width: 1.2em; height: 1.2em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ic--xl { width: 2.6rem; height: 2.6rem; stroke-width: 1.5; color: var(--gold); }
+
+/* ---------- Salju latar ---------- */
+.snow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .45;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px,   #fff, transparent 60%),
+    radial-gradient(2px 2px at 140px 90px,  #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 80px 160px, #fff, transparent 60%),
+    radial-gradient(2.5px 2.5px at 200px 200px, #fff, transparent 60%);
+  background-size: 240px 240px, 300px 300px, 200px 200px, 360px 360px;
+  animation: snowfall 32s linear infinite;
+}
+@keyframes snowfall {
+  to { background-position: 0 240px, 0 300px, 0 200px, 0 360px; }
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 1rem;
+  max-width: 1280px; margin: 0 auto;
+  padding: 1rem 1.25rem .5rem;
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+}
+.topbar__logo {
+  width: 64px; height: 64px; border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px rgba(240, 185, 46, .18), 0 8px 22px rgba(0, 0, 0, .5);
+}
+.topbar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 3.4vw, 2rem);
+  line-height: 1.1;
+  color: var(--gold-soft);
+  text-shadow: 0 2px 0 var(--red-deep);
+}
+.topbar p { margin: .2rem 0 0; color: var(--muted); font-size: .95rem; }
+
+/* ---------- Layout utama ---------- */
+.app {
+  position: relative; z-index: 1;
+  max-width: 1280px; margin: 0 auto;
+  padding: .75rem 1.25rem 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ---------- Stage / frame preview ---------- */
+.stage-wrap { min-width: 0; }
+
+.stage {
+  display: grid; place-items: center;
+  padding: 1rem;
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, var(--bg-2), #120708);
+  border: 1px solid var(--line);
+}
+
+.frame {
+  position: relative;
+  /* lebar mengikuti rasio yang dipilih, dibatasi tinggi maksimum */
+  width: min(100%, calc(var(--maxh) * var(--rw) / var(--rh)));
+  aspect-ratio: var(--rw) / var(--rh);
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  /* bingkai emas ala cetakan foto */
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 6px var(--bg),
+    0 0 0 7px var(--gold-deep),
+    0 22px 50px rgba(0, 0, 0, .6);
+}
+
+.frame canvas {
+  display: block; width: 100%; height: 100%;
+  outline: none;
+}
+.frame.has-photo canvas { cursor: grab; touch-action: none; }
+.frame.has-photo canvas.is-dragging { cursor: grabbing; }
+.frame canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--gold); }
+
+.hint { margin: .75rem .25rem 0; color: var(--muted); font-size: .875rem; text-align: center; }
+
+/* Tampilan kosong (di atas area banner overlay) */
+.empty {
+  position: absolute; inset: 0 0 38% 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .6rem; padding: 1rem; text-align: center;
+}
+.frame.has-photo .empty { display: none; }
+.empty__title {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+}
+.empty__note { margin: 0; color: var(--muted); font-size: .85rem; }
+
+/* Tombol layar penuh */
+.fab {
+  position: absolute; top: .6rem; right: .6rem; z-index: 3;
+  display: grid; place-items: center;
+  width: 42px; height: 42px; padding: 0;
+  color: var(--white); cursor: pointer;
+  background: rgba(21, 10, 11, .72);
+  border: 1px solid var(--line); border-radius: var(--r-btn);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: background .15s, border-color .15s;
+}
+.fab:hover { background: rgba(21, 10, 11, .9); border-color: var(--gold); }
+.fab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Lapisan saat menyeret file */
+.dropveil {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.25rem;
+  color: var(--gold-soft);
+  background: rgba(21, 10, 11, .78);
+  border: 3px dashed var(--gold);
+  pointer-events: none;
+}
+
+/* Indikator proses */
+.busy {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center; gap: .75rem;
+  background: rgba(21, 10, 11, .78);
+  font-weight: 600;
+}
+.spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid rgba(240, 185, 46, .28); border-top-color: var(--gold);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Layar penuh (asli atau cadangan untuk iPhone) */
+.stage:fullscreen,
+.stage.pseudo-full {
+  --maxh: 100vh;
+  padding: 0; border: 0; border-radius: 0; background: #000;
+}
+.stage:-webkit-full-screen { --maxh: 100vh; padding: 0; border: 0; border-radius: 0; background: #000; }
+.stage.pseudo-full { position: fixed; inset: 0; z-index: 100; }
+@supports (height: 100dvh) {
+  .stage:fullscreen, .stage.pseudo-full { --maxh: 100dvh; }
+}
+.stage:fullscreen .frame,
+.stage.pseudo-full .frame { border-radius: 0; box-shadow: none; }
+.stage:-webkit-full-screen .frame { border-radius: 0; box-shadow: none; }
+
+/* ---------- Panel ---------- */
+.panel { display: grid; gap: 1rem; min-width: 0; }
+
+.card {
+  padding: 1rem 1.1rem 1.1rem;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+}
+.card h2 {
+  margin: 0 0 .75rem;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.05rem; color: var(--gold-soft);
+}
+
+.notice {
+  margin: 0; padding: .8rem 1rem;
+  border-radius: 12px; border: 1px solid #ff8a8a;
+  background: rgba(200, 32, 47, .25); font-size: .9rem;
+}
+.notice code { color: var(--gold-soft); }
+
+.row { display: flex; gap: .6rem; }
+.row--wrap { flex-wrap: wrap; }
+.grow { flex: 1 1 0; }
+.filename { margin: .7rem 0 0; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.small { margin: .8rem 0 0; font-size: .85rem; color: var(--muted); }
+
+/* ---------- Tombol ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: 44px; padding: .6rem 1rem;
+  font: inherit; font-weight: 600; color: var(--white);
+  background: transparent; border: 1px solid transparent; border-radius: var(--r-btn);
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform .08s, filter .15s, background .15s, border-color .15s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(180deg, #d92a3a, var(--red-deep));
+  border-color: var(--gold);
+}
+.btn-gold {
+  color: #2a1304;
+  background: linear-gradient(180deg, #f8d363, var(--gold) 55%, #d9a022);
+  border-color: #fbe29a;
+}
+.btn-ghost { border-color: var(--line); background: rgba(255, 247, 236, .04); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--gold); }
+.btn-danger { color: #ffb0b0; }
+.btn-icon {
+  width: 44px; padding: 0;
+  border-color: var(--line); background: rgba(255, 247, 236, .05);
+}
+.btn-icon:hover:not(:disabled) { border-color: var(--gold); }
+
+/* ---------- Kolom nama anak ---------- */
+.field { display: grid; gap: .35rem; }
+.field__label { font-size: .85rem; font-weight: 600; color: var(--gold-soft); }
+.field__label--spaced { margin: .9rem 0 .35rem; }
+.text-input {
+  width: 100%; min-height: 44px; padding: .55rem .8rem;
+  font: inherit; font-weight: 600; color: var(--white);
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--line); border-radius: var(--r-btn);
+  transition: border-color .15s, box-shadow .15s;
+}
+.text-input::placeholder { color: rgba(255, 247, 236, .38); font-weight: 400; }
+.text-input:hover { border-color: rgba(240, 185, 46, .5); }
+.text-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(240, 185, 46, .22);
+}
+.small code {
+  color: var(--gold-soft);
+  overflow-wrap: anywhere;
+}
+.small--folder {
+  padding-top: .55rem;
+  border-top: 1px dashed var(--line-soft);
+}
+.small--warn { color: #ffc9a8; }
+.small--warn code { color: var(--gold-soft); }
+
+/* ---------- Pilihan rasio ---------- */
+.segmented {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem;
+  padding: .3rem; border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(0, 0, 0, .25);
+}
+.segmented label { position: relative; }
+.segmented input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.segmented span {
+  display: grid; place-items: center; min-height: 40px;
+  border-radius: 8px; font-weight: 700; color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.segmented input:checked + span {
+  color: #2a1304;
+  background: linear-gradient(180deg, #f8d363, var(--gold));
+}
+.segmented input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Zoom & geser ---------- */
+.zoomrow {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 3.6rem;
+  align-items: center; gap: .6rem; margin-bottom: 1rem;
+}
+.zoomval { text-align: right; font-variant-numeric: tabular-nums; color: var(--gold-soft); font-weight: 600; }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer;
+}
+input[type="range"]:disabled { opacity: .4; cursor: not-allowed; }
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-soft));
+}
+input[type="range"]::-moz-range-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-soft));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 22px; height: 22px; margin-top: -8px; border-radius: 50%;
+  background: var(--red); border: 3px solid var(--gold-soft);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--red); border: 3px solid var(--gold-soft);
+}
+input[type="range"]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+.movepad {
+  display: grid; justify-content: center; gap: .4rem; margin-bottom: 1rem;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-areas:
+    ".    up    ."
+    "left .     right"
+    ".    down  .";
+}
+.movepad .btn-icon { width: 52px; }
+.pad-up { grid-area: up; } .pad-left { grid-area: left; }
+.pad-right { grid-area: right; } .pad-down { grid-area: down; }
+
+/* ---------- Tombol unduh ---------- */
+.downloads { display: grid; gap: .6rem; }
+.dl { justify-content: flex-start; width: 100%; }
+.dl__label { flex: 1; text-align: left; }
+.dl__size { font-size: .78rem; font-weight: 500; opacity: .8; font-variant-numeric: tabular-nums; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 200; max-width: min(92vw, 460px);
+  padding: .75rem 1.1rem; border-radius: 12px;
+  background: var(--panel-2); border: 1px solid var(--gold);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+  font-size: .95rem; text-align: center;
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { border-color: #ff8a8a; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 960px) {
+  :root { --maxh: 52vh; }
+  .app { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-inline: .9rem; }
+
+  /* Preview tetap terlihat saat panel di-scroll */
+  .stage-wrap {
+    position: sticky; top: 0; z-index: 20;
+    margin-inline: -.9rem; padding: .5rem .9rem .6rem;
+    background: linear-gradient(180deg, var(--bg) 82%, rgba(21, 10, 11, 0));
+  }
+  .stage { padding: .6rem; }
+  .hint { display: none; }
+}
+
+@media (max-width: 480px) {
+  :root { --maxh: 44vh; }
+  .topbar { padding-top: .75rem; }
+  .topbar__logo { width: 52px; height: 52px; }
+  .empty__note br { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { animation: none; }
+  .spinner { animation-duration: 2s; }
+  .btn, .toast { transition: none; }
+}

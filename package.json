@@ -1,0 +1,10 @@
+{
+  "name": "santa-claus-photobooth",
+  "version": "1.0.0",
+  "description": "Santa Claus Photo Booth - Rukun Maka'ampit Desa Kembuan Satu",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
