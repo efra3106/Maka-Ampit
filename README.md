@@ -80,4 +80,4 @@ Bisa berupa PNG, JPG, atau SVG. Yang penting punya area transparan.
 
 ---
 
-© Rukun Maka'ampit Desa Kembuan Satu
+© efraangkol
